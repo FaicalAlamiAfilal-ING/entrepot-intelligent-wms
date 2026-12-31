@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIQ WMS v2 — Entrepôt</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">P</div>
+        <span class="brand-name">PIQ WMS</span>
+        <span class="brand-ver">v2</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-group-label">Aperçu</div>
+        <a href="#" class="nav-btn active" data-section="dashboard">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg>
+            <span>Tableau de bord</span>
+        </a>
+
+        <div class="nav-group-label">Opérations</div>
+        <a href="#" class="nav-btn" data-section="reception">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2v10m0 0l-3.5-3.5M10 12l3.5-3.5"/><path d="M3 14v2a2 2 0 002 2h10a2 2 0 002-2v-2"/></svg>
+            <span>Réception</span>
+        </a>
+        <a href="#" class="nav-btn" data-section="bl-management">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2H6a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V6l-4-4z"/><path d="M12 2v4h4"/><line x1="7" y1="10" x2="13" y2="10"/><line x1="7" y1="13" x2="11" y2="13"/></svg>
+            <span>Gestion BL</span>
+        </a>
+        <a href="#" class="nav-btn" data-section="weighing">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="10" y1="3" x2="10" y2="17"/><line x1="4" y1="6" x2="16" y2="6"/><path d="M4 6l1.5 5h3L10 6"/><path d="M16 6l-1.5 5h-3L10 6"/></svg>
+            <span>Pesée</span>
+        </a>
+        <a href="#" class="nav-btn" data-section="placement">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="16" height="12" rx="1.5"/><path d="M2 10h16"/><path d="M7 6V3h6v3"/><line x1="10" y1="10" x2="10" y2="18"/></svg>
+            <span>Placement</span>
+        </a>
+        <a href="#" class="nav-btn" data-section="monitoring">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="2,14 6,8 10,11 14,5 18,9"/><circle cx="18" cy="9" r="1.5" fill="currentColor" stroke="none"/></svg>
+            <span>Surveillance</span>
+        </a>
+        <a href="#" class="nav-btn" data-section="sortie">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 18V8m0 0l-3.5 3.5M10 8l3.5 3.5"/><path d="M3 6V4a2 2 0 012-2h10a2 2 0 012 2v2"/></svg>
+            <span>Sortie</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Huile d'olive</span>
+    </div>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main">
+    <header class="topbar">
+        <h1 class="page-title" id="page-title">Tableau de bord</h1>
+        <div class="topbar-right">
+            <span class="topbar-status" id="api-status">Connexion…</span>
+            <span class="topbar-user" id="user-name"></span>
+            <button class="btn btn-sm" data-act="logout">Déconnexion</button>
+        </div>
+    </header>
+
+    <div class="content">
+        <p id="role-notice" class="role-notice" hidden></p>
+
+        <!-- ═══════════════════ DASHBOARD ═══════════════════ -->
+        <section id="dashboard-section" class="main-section active">
+
+            <!-- KPIs -->
+            <div class="kpi-strip">
+                <div class="kpi-card green">
+                    <div class="kpi-label">Bidons en stock</div>
+                    <div class="kpi-value" id="kpi-stock">0</div>
+                    <div class="kpi-sub">Poids : <strong id="kpi-stock-kg">0 kg</strong></div>
+                </div>
+                <div class="kpi-card red">
+                    <div class="kpi-label">Non conformes (Z07)</div>
+                    <div class="kpi-value" id="kpi-nc">0</div>
+                    <div class="kpi-sub">Endommagés : <span id="kpi-damaged">0</span></div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-label">Occupation</div>
+                    <div class="kpi-value" id="kpi-occupancy">0 %</div>
+                    <div class="kpi-sub"><span id="overview-capacity-used">0</span> / <span id="overview-capacity-total">600</span> places</div>
+                </div>
+                <div class="kpi-card yellow">
+                    <div class="kpi-label">Sorties aujourd'hui</div>
+                    <div class="kpi-value" id="kpi-exit-today">0</div>
+                    <div class="kpi-sub">Durée moyenne en stock : <span id="exit-lead-time">—</span></div>
+                </div>
+            </div>
+
+            <!-- Work waiting -->
+            <div class="card todo-strip">
+                <button class="todo-item" data-act="go" data-section="weighing"><strong id="todo-weighing">0</strong> à peser</button>
+                <button class="todo-item" data-act="go" data-section="placement"><strong id="todo-placement">0</strong> à ranger</button>
+                <span class="todo-item"><strong id="todo-conformity">—</strong> conformes à la pesée</span>
+            </div>
+
+            <!-- Zone occupation table -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Occupation des zones</h3>
+                    <button class="btn btn-sm" data-act="refresh">Actualiser</button>
+                </div>
+                <div class="table-wrap"><table class="table">
+                    <thead><tr>
+                        <th>Zone</th><th>Bidons</th><th>Poids (kg)</th><th>Occupation</th><th>Position</th><th>État</th>
+                    </tr></thead>
+                    <tbody id="stock-zones-body">
+                        <tr><td colspan="6" class="loading-state">Chargement…</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+
+            <!-- Z07 + FIFO -->
+            <div class="dash-grid">
+                <div class="card">
+                    <h3 class="text-red">Zone Z07 — Non conformes</h3>
+                    <div class="flex gap-lg mb-md">
+                        <div>
+                            <div class="stat-big text-red" id="z07-count">0</div>
+                            <div class="stat-label">bidons en attente de retour</div>
+                        </div>
+                        <div>
+                            <div class="stat-medium" id="z07-avg-days">0</div>
+                            <div class="stat-label">jours en moyenne</div>
+                        </div>
+                    </div>
+                    <strong class="text-xs">Raisons principales :</strong>
+                    <ol id="z07-top-reasons" class="plain-list text-xs text-muted"><li>Chargement…</li></ol>
+                </div>
+                <div class="card">
+                    <h3 class="text-green">FIFO — Prêts pour la sortie</h3>
+                    <div class="mb-sm">
+                        <strong class="text-xs">Le plus ancien de chaque zone :</strong>
+                        <div id="fifo-oldest-by-zone" class="text-xs text-muted mt-sm">Chargement…</div>
+                    </div>
+                    <div>
+                        <strong class="text-xs">Les 10 prochains à sortir :</strong>
+                        <div id="fifo-next-10" class="text-xs text-muted mt-sm" style="max-height:150px;overflow-y:auto;">Chargement…</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline -->
+            <div class="card">
+                <h3>Avancement des sorties</h3>
+                <div class="dash-grid-3">
+                    <div class="pipeline-card pending">
+                        <div class="pipeline-label">À sortir</div>
+                        <div class="pipeline-count" id="kanban-a-sortir-count">0</div>
+                        <div class="pipeline-sub"><span id="kanban-a-sortir-weight">0</span> kg</div>
+                    </div>
+                    <div class="pipeline-card prep">
+                        <div class="pipeline-label">En préparation</div>
+                        <div class="pipeline-count" id="kanban-en-prep-count">0</div>
+                        <div class="pipeline-sub"><span id="kanban-en-prep-weight">0</span> kg</div>
+                    </div>
+                    <div class="pipeline-card done">
+                        <div class="pipeline-label">Sortis aujourd'hui</div>
+                        <div class="pipeline-count" id="kanban-sorti-count">0</div>
+                        <div class="pipeline-sub"><span id="kanban-sorti-weight">0</span> kg</div>
+                    </div>
+                </div>
+                <div class="dash-grid mb-0">
+                    <div class="flex items-center gap-sm">
+                        <span class="text-xs font-bold">Sorties aujourd'hui :</span>
+                        <span class="stat-medium" id="exit-today">0</span>
+                    </div>
+                    <div class="flex items-center gap-sm">
+                        <span class="text-xs font-bold">Sorties sur 7 jours :</span>
+                        <span class="stat-medium" id="exit-week">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Damage tracking -->
+            <div class="card">
+                <h3>Suivi des dommages</h3>
+                <div class="dash-grid mb-md">
+                    <div class="damage-stats">
+                        <div>
+                            <div class="stat-label">EN STOCK</div>
+                            <div class="stat-big text-yellow" id="damage-endommage-count">0</div>
+                        </div>
+                        <div>
+                            <div class="stat-label">APRÈS SORTIE</div>
+                            <div class="stat-big text-red" id="damage-sorti-endommage-count">0</div>
+                        </div>
+                    </div>
+                    <div>
+                        <strong class="text-xs">Les 7 derniers jours :</strong>
+                        <div id="damage-sparkline" class="sparkline"></div>
+                    </div>
+                </div>
+                <div class="dash-grid mb-0">
+                    <div>
+                        <strong class="text-xs">Derniers incidents :</strong>
+                        <div id="damage-recent-list" class="incident-list mt-sm">Chargement…</div>
+                    </div>
+                    <div>
+                        <strong class="text-xs">Causes principales :</strong>
+                        <ol id="damage-top-causes" class="plain-list text-xs text-muted"><li>Chargement…</li></ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Activité récente</h3>
+                    <select id="activity-filter" class="select-inline" aria-label="Filtrer l'activité">
+                        <option value="all">Tout</option>
+                        <option value="reception">Réception</option>
+                        <option value="weighing">Pesée</option>
+                        <option value="placement">Placement</option>
+                        <option value="alert">Alertes</option>
+                        <option value="sortie">Sortie</option>
+                        <option value="damage">Dommages</option>
+                    </select>
+                </div>
+                <div id="activity-timeline" style="max-height:280px;overflow-y:auto;">
+                    <div class="loading-state">Chargement…</div>
+                </div>
+            </div>
+
+            <!-- Monitoring strip -->
+            <div class="card card-dark">
+                <div class="card-header">
+                    <h3 class="mb-0">Surveillance — <span id="dashboard-alerts">…</span></h3>
+                    <button class="btn btn-sm" data-act="go" data-section="monitoring">Voir le détail</button>
+                </div>
+                <div class="sensor-strip">
+                    <div id="sensor-z01-chip" class="sensor-chip">Z01 : —</div>
+                    <div id="sensor-z02-chip" class="sensor-chip">Z02 : —</div>
+                    <div id="sensor-z03-chip" class="sensor-chip">Z03 : —</div>
+                    <div id="sensor-z04-chip" class="sensor-chip">Z04 : —</div>
+                    <div id="sensor-z05-chip" class="sensor-chip">Z05 : —</div>
+                    <div id="sensor-z06-chip" class="sensor-chip">Z06 : —</div>
+                </div>
+                <div id="z00-status-pill" class="z00-pill" style="display:none;">
+                    <strong>Zone temporaire Z00 :</strong> <span id="z00-pill-count">0</span> bidons, <span id="z00-pill-time"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ RECEPTION ═══════════════════ -->
+        <section id="reception-section" class="main-section">
+            <div class="section-header">
+                <h1>Créer un bon de commande</h1>
+                <p>Commander de l'huile d'olive au fournisseur (BC = bon de commande)</p>
+            </div>
+            <div class="card narrow">
+                <h3>Nouveau bon de commande</h3>
+                <form data-submit="createOrder">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bc-date">Date de livraison souhaitée</label>
+                            <input type="date" id="bc-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bc-qty">Quantité (kg)</label>
+                            <input type="number" id="bc-qty" placeholder="300" min="1" max="30000" step="any" required>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <p id="bc-count"></p>
+                        <p>Le numéro du bon de commande est créé automatiquement. Le fournisseur est simulé.</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Créer le bon de commande</button>
+                </form>
+                <div id="create-bc-success-actions" style="display:none;margin-top:20px;text-align:center;">
+                    <p class="text-green font-bold mb-sm" id="created-bc"></p>
+                    <button class="btn btn-success btn-block" data-act="go" data-section="bl-management">Continuer vers la livraison</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ BL MANAGEMENT ═══════════════════ -->
+        <section id="bl-management-section" class="main-section">
+            <div class="section-header">
+                <h1>Gestion BL — Livraison</h1>
+                <p>Recevoir la livraison et la comparer à la commande (BL = bon de livraison)</p>
+            </div>
+            <div class="card narrow">
+                <h3>Livraison simulée</h3>
+                <form data-submit="sendOrder">
+                    <div class="form-group">
+                        <label for="send-bc-ref">Commande à recevoir</label>
+                        <select id="send-bc-ref"></select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Envoyer au fournisseur et recevoir la livraison</button>
+                </form>
+
+                <div id="bl-comparison" style="display:none;margin-top:28px;">
+                    <h3>Commande et livraison</h3>
+                    <div class="dash-grid mt-md">
+                        <div>
+                            <h4>Bon de commande (BC)</h4>
+                            <div class="info-box">
+                                <p><strong>Référence :</strong> <span id="comp-bc-ref"></span></p>
+                                <p><strong>Date prévue :</strong> <span id="comp-bc-date"></span></p>
+                                <p><strong>Bidons prévus :</strong> <span id="comp-bc-count"></span></p>
+                            </div>
+                        </div>
+                        <div>
+                            <h4>Bon de livraison (BL)</h4>
+                            <div class="info-box">
+                                <p><strong>Référence :</strong> <span id="comp-bl-ref"></span></p>
+                                <p><strong>Date réelle :</strong> <span id="comp-bl-date" class="font-bold"></span></p>
+                                <p><strong>Bidons reçus :</strong> <span id="comp-bl-count"></span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="delivery-status" class="delivery-line"></div>
+                    <div id="bidon-status" class="delivery-line"></div>
+                    <div class="dash-grid mt-md mb-0">
+                        <button class="btn btn-secondary" data-act="downloadBL">Télécharger le BL (Excel)</button>
+                        <button class="btn btn-success" data-act="go" data-section="weighing">Passer à la pesée</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card narrow">
+                <h3>Saisir une livraison à la main</h3>
+                <form data-submit="saveDelivery">
+                    <div class="form-group">
+                        <label for="manual-bc-ref">Commande</label>
+                        <select id="manual-bc-ref"></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bl-date">Date de livraison</label>
+                            <input type="date" id="bl-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="manual-count">Nombre de bidons reçus (30 kg)</label>
+                            <input type="number" id="manual-count" min="1" max="1000" step="1" required>
+                        </div>
+                    </div>
+                    <div class="button-row">
+                        <button type="button" class="btn" data-act="checkDelivery">Vérifier</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" data-act="downloadTemplate">Modèle Excel</button>
+                    </div>
+                    <div id="manual-check" role="status"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ WEIGHING ═══════════════════ -->
+        <section id="weighing-section" class="main-section">
+            <div class="section-header">
+                <h1>Pesée — Vérification</h1>
+                <p>Un bidon de 30 kg est accepté entre 29,25 et 30,75 kg (± 2,5 %)</p>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Bidons en attente (<span id="pending-count">0</span>)</h3>
+                    <button id="start-weighing-btn" class="btn btn-primary">Peser tous les bidons (balance simulée)</button>
+                </div>
+                <div id="weighing-progress-container" class="progress-track" style="display:none;margin-bottom:12px;">
+                    <div id="progress-bar" class="progress-fill" style="width:0;"></div>
+                </div>
+                <div id="progress-text" style="display:none;" class="text-xs text-muted mb-sm" role="status"></div>
+                <div class="table-wrap scroll-list"><table class="table">
+                    <thead><tr>
+                        <th>Bidon</th><th>Commande</th><th>Poids déclaré (kg)</th><th>Statut</th><th>Action</th>
+                    </tr></thead>
+                    <tbody id="pending-bidons-body">
+                        <tr><td colspan="5" class="loading-state">Chargement…</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Résultats de pesée <span class="text-xs text-muted" id="results-count"></span></h3>
+                    <select id="results-filter" class="select-inline" aria-label="Filtrer les résultats">
+                        <option value="all">Tous</option>
+                        <option value="bad">Non conformes</option>
+                    </select>
+                </div>
+                <div id="red-zone-hint" class="info-box hint-row" hidden>
+                    <span id="red-zone-hint-text"></span>
+                    <button class="btn btn-danger btn-sm" data-act="moveRed">Déplacer en zone rouge</button>
+                </div>
+                <div class="table-wrap scroll-list"><table class="table">
+                    <thead><tr>
+                        <th>Bidon</th><th>Déclaré (kg)</th><th>Réel (kg)</th><th>Écart (kg)</th><th>Statut</th><th>Action</th>
+                    </tr></thead>
+                    <tbody id="weighing-results-body">
+                        <tr><td colspan="6" class="loading-state">Chargement…</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ PLACEMENT ═══════════════════ -->
+        <section id="placement-section" class="main-section">
+            <div class="section-header flex justify-between items-center">
+                <div>
+                    <h1>Placement — Zones</h1>
+                    <p>Ranger les bidons acceptés, au plus près de la sortie d'abord</p>
+                </div>
+                <button class="btn" data-act="refresh">Actualiser</button>
+            </div>
+
+            <div class="card">
+                <h3>Carte de l'entrepôt</h3>
+                <div id="warehouse-map" class="warehouse-grid"></div>
+            </div>
+
+            <div id="no-zone-available-card" class="card" style="display:none;text-align:center;">
+                <h3 class="text-yellow">Aucune place libre</h3>
+                <p class="text-muted text-sm">Sortez des bidons pour libérer de la place : les plus anciens partent en premier.</p>
+                <button class="btn btn-primary mt-sm" data-act="go" data-section="sortie">Aller à la sortie</button>
+            </div>
+
+            <div class="dash-grid">
+                <div class="card">
+                    <h3>Livraisons à ranger</h3>
+                    <div id="unplaced-bidons-list" class="scroll-list"></div>
+                </div>
+                <div class="card">
+                    <h3>Bidons rangés</h3>
+                    <div id="placed-bidons-list" class="scroll-list"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-red mb-0">Zone rouge Z07 — Non conformes</h3>
+                    <button class="btn btn-danger btn-sm" id="move-red-btn" data-act="moveRed" disabled>Rien à déplacer</button>
+                </div>
+                <div id="z07-bidons-list"></div>
+                <strong class="text-xs">Derniers retours au fournisseur :</strong>
+                <div id="returns-list" class="incident-list mt-sm"></div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ MONITORING ═══════════════════ -->
+        <section id="monitoring-section" class="main-section">
+            <div class="section-header flex justify-between items-center">
+                <div>
+                    <h1>Surveillance — Capteurs</h1>
+                    <p>Température, humidité et lumière de chaque zone (capteurs simulés)</p>
+                </div>
+                <div class="flex items-center gap-md">
+                    <span class="text-xs text-muted">Zones normales : <strong id="realtime-normal-zones">-/6</strong></span>
+                    <span class="text-xs text-muted">Alertes : <strong id="realtime-active-alerts">0</strong></span>
+                    <button class="btn btn-sm" data-act="measureAll">Mesurer les 6 zones</button>
+                </div>
+            </div>
+
+            <!-- Temp zone Z00 -->
+            <div id="temp-zone-card" class="card z00-card" style="display:none;">
+                <h3 class="text-red">Zone temporaire Z00</h3>
+                <div class="z00-grid">
+                    <div>
+                        <div class="z00-stat-label">Bidons à l'abri</div>
+                        <div class="z00-stat-value" id="z00-bidon-count">0</div>
+                    </div>
+                    <div>
+                        <div class="z00-stat-label">Temps restant</div>
+                        <div class="z00-stat-value" id="z00-remaining-time">3:00</div>
+                    </div>
+                    <div>
+                        <div class="z00-stat-label">Prolongations</div>
+                        <div class="z00-stat-value" id="z00-extensions">0 / 2</div>
+                    </div>
+                    <div>
+                        <div class="z00-stat-label">Zone d'origine</div>
+                        <div class="z00-stat-value" id="z00-original-zone">—</div>
+                    </div>
+                </div>
+                <div id="z00-message" class="text-sm mt-sm"></div>
+                <div class="button-row mt-md">
+                    <button class="btn btn-primary" data-act="resolveTemp">Ramener les bidons</button>
+                    <button id="extend-z00-btn" class="btn" data-act="extendTemp">Prolonger (+1 min)</button>
+                </div>
+            </div>
+
+            <!-- Zone sensor cards -->
+            <div class="zones-grid">
+                <div id="zone-Z01-card"></div>
+                <div id="zone-Z02-card"></div>
+                <div id="zone-Z03-card"></div>
+                <div id="zone-Z04-card"></div>
+                <div id="zone-Z05-card"></div>
+                <div id="zone-Z06-card"></div>
+            </div>
+
+            <!-- Alerts -->
+            <div class="card">
+                <h3>Alertes en cours</h3>
+                <div id="active-alerts-container"></div>
+                <strong class="text-xs">Dernières alertes clôturées :</strong>
+                <div id="closed-alerts" class="incident-list mt-sm"></div>
+            </div>
+
+            <!-- Sensor history -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">Historique des capteurs</h3>
+                    <select id="sensor-zone-select" class="select-inline" aria-label="Zone">
+                        <option>Z01</option><option>Z02</option><option selected>Z03</option>
+                        <option>Z04</option><option>Z05</option><option>Z06</option>
+                    </select>
+                </div>
+                <div class="table-wrap scroll-list"><table class="table">
+                    <thead><tr><th>Date</th><th>Temp. (°C)</th><th>Humidité (%)</th><th>Lumière (lux)</th><th>État</th></tr></thead>
+                    <tbody id="sensor-history-body">
+                        <tr><td colspan="5" class="loading-state">Chargement…</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+
+            <!-- Simulator controls -->
+            <div class="dash-grid">
+                <div class="card">
+                    <h3>Simulateur automatique</h3>
+                    <p class="text-sm mb-md">Mesure les 6 zones à intervalle régulier. <strong id="simulator-state"></strong></p>
+                    <div class="form-group">
+                        <label for="simulator-interval">Une mesure toutes les</label>
+                        <select id="simulator-interval">
+                            <option value="10">10 secondes</option>
+                            <option value="30" selected>30 secondes</option>
+                            <option value="60">1 minute</option>
+                            <option value="300">5 minutes</option>
+                        </select>
+                    </div>
+                    <button id="start-simulator-btn" class="btn btn-success" data-act="startSimulator">Démarrer</button>
+                    <button id="stop-simulator-btn" class="btn btn-danger" data-act="stopSimulator" style="display:none;">Arrêter</button>
+                </div>
+                <div class="card">
+                    <h3>Simuler trop de lumière</h3>
+                    <p class="text-sm mb-md">Au-dessus de 700 lux, les bidons de la zone vont en zone temporaire Z00 pendant 3 minutes.</p>
+                    <form data-submit="triggerLux">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="trigger-zone-id">Zone</label>
+                                <select id="trigger-zone-id"><option>Z01</option><option>Z02</option><option selected>Z03</option><option>Z04</option><option>Z05</option><option>Z06</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="trigger-lux-value">Lumière (lux)</label>
+                                <input type="number" id="trigger-lux-value" value="750" min="0" max="100000" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger">Déclencher</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════ SORTIE ═══════════════════ -->
+        <section id="sortie-section" class="main-section">
+            <div class="section-header">
+                <h1>Sortie — Expédition</h1>
+                <p>Les bidons les plus anciens sortent en premier (règle FIFO)</p>
+            </div>
+
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" data-subtab="kanban">Sorties</button>
+                <button class="sub-tab-btn" data-subtab="damage">Dommages</button>
+            </div>
+
+            <div id="sortie-kanban-subsection" class="sub-section active">
+                <!-- FIFO controls -->
+                <div class="card">
+                    <h3>1. Demande de l'atelier</h3>
+                    <form data-submit="selectFifo" class="fifo-form">
+                        <div class="form-group mb-0">
+                            <label for="sortie-atelier">Atelier</label>
+                            <input type="text" id="sortie-atelier" value="Production" maxlength="100">
+                        </div>
+                        <div class="form-group mb-0">
+                            <label for="sortie-target-kg">Quantité (kg)</label>
+                            <input type="number" id="sortie-target-kg" value="120" min="1" max="30000" step="any" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Choisir les plus anciens</button>
+                    </form>
+                    <div id="fifo-selection-info" style="display:none;margin-top:14px;" role="status"></div>
+                </div>
+
+                <!-- Stock table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">2. Stock disponible <span class="text-xs text-muted" id="stock-shown"></span></h3>
+                        <span class="text-xs text-muted">Sélection : <strong id="selected-count">0</strong> (<span id="selected-kg">0</span> kg)</span>
+                    </div>
+                    <div id="empty-sortie-message" class="empty-state">Aucun bidon disponible en stock.</div>
+                    <div class="table-wrap scroll-list"><table class="table" style="display:none;" id="kanban-table">
+                        <thead><tr>
+                            <th class="check-cell"><input type="checkbox" id="select-all-sortie" aria-label="Tout choisir"></th>
+                            <th>Bidon</th><th>Commande</th><th>Zone</th><th>Poids</th><th>Rangé le</th>
+                        </tr></thead>
+                        <tbody id="tbody-sortie"></tbody>
+                    </table></div>
+                    <div class="button-row mt-md">
+                        <button class="btn btn-success" id="btn-to-board" data-act="toBoard" disabled>Mettre dans « À sortir »</button>
+                        <button class="btn" id="btn-clear" data-act="clearSelection" disabled>Vider la sélection</button>
+                    </div>
+                </div>
+
+                <!-- Kanban board -->
+                <div class="card">
+                    <h3>3. Tableau de sortie</h3>
+                    <div class="kanban-board">
+                        <div class="kanban-column pending">
+                            <div class="kanban-head"><strong>À sortir</strong><span id="kanban-pending-total" class="text-xs"></span></div>
+                            <button class="btn btn-sm btn-block" id="kanban-pending-all" data-act="prepareAll">Tout préparer</button>
+                            <div id="kanban-pending" class="kanban-list"></div>
+                        </div>
+                        <div class="kanban-column prep">
+                            <div class="kanban-head"><strong>En préparation</strong><span id="kanban-prep-total" class="text-xs"></span></div>
+                            <button class="btn btn-success btn-sm btn-block" id="kanban-prep-all" data-act="exitAll">Confirmer la sortie</button>
+                            <div id="kanban-prep" class="kanban-list"></div>
+                        </div>
+                        <div class="kanban-column done">
+                            <div class="kanban-head"><strong>Sortis (7 jours)</strong><span id="kanban-done-total" class="text-xs"></span></div>
+                            <div id="kanban-done" class="kanban-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sortie report -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="mb-0">Rapport des sorties</h3>
+                        <span class="text-xs text-muted" id="report-total"></span>
+                    </div>
+                    <div id="sortie-report-container" class="table-wrap scroll-list"></div>
+                </div>
+            </div>
+
+            <div id="sortie-damage-subsection" class="sub-section">
+                <div class="card">
+                    <h3>Signaler un dommage</h3>
+                    <form data-submit="reportDamage">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="damage-bidon-id-manual">Numéro du bidon (en stock ou déjà sorti)</label>
+                                <input type="text" id="damage-bidon-id-manual" list="stock-ids" placeholder="BID-2026-01-0001" autocomplete="off" required>
+                                <datalist id="stock-ids"></datalist>
+                            </div>
+                            <div class="form-group">
+                                <label for="damage-operator-id">Signalé par</label>
+                                <input type="text" id="damage-operator-id" readonly>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="damage-reason">Raison du dommage (20 caractères minimum)</label>
+                            <textarea id="damage-reason" rows="3" minlength="20" maxlength="500" required placeholder="Décrivez ce qui s'est passé…"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-block">Signaler le dommage</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Historique des dommages</h3>
+                    <div id="damage-list-container" class="scroll-list"></div>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- .content -->
+</main>
+
+<div id="toast-area" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="ui.js"></script>
+<script src="api-client.js"></script>
+<script src="controllers/DashboardController_v2.js"></script>
+<script src="controllers/ReceptionController.js"></script>
+<script src="controllers/WeighingController.js"></script>
+<script src="controllers/PlacementController.js"></script>
+<script src="controllers/MonitoringController.js"></script>
+<script src="controllers/SortieController.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

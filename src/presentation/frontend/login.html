@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIQ WMS - Connexion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #1e3c72;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #2a5298;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .user-info {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .user-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .user-info .username {
+            color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .user-info .role {
+            color: #888;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>PIQ WMS</h1>
+            <p>Gestion d'entrepôt — huile d'olive</p>
+        </div>
+
+        <div id="errorMessage" class="error-message" role="alert"></div>
+
+        <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+            <div class="form-group">
+                <label for="username">Nom d'utilisateur</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn" id="loginBtn" >Se connecter</button>
+        </form>
+
+        <div id="loggedInUser" class="user-info" style="display: none;">
+            <p>Connecté en tant que :</p>
+            <p class="username" id="displayUsername"></p>
+            <p class="role" id="displayRole"></p>
+            <button type="button" class="btn" style="margin-top: 15px;" onclick="location.href='/'">Ouvrir l'application</button>
+            <button class="btn" style="margin-top: 15px; background: #c00;" onclick="handleLogout()">Se déconnecter</button>
+        </div>
+    </div>
+
+    <script>
+        // Check if already logged in
+        const token = localStorage.getItem('wms_auth_token');
+        const userData = localStorage.getItem('wms_user');
+
+        if (token && userData) {
+            const user = JSON.parse(userData);
+            showLoggedInState(user);
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (!username || !password) {
+                showError('Veuillez entrer votre nom d\'utilisateur et mot de passe');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Connexion en cours...';
+            errorDiv.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/v1/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Erreur de connexion');
+                }
+
+                // Save auth data
+                localStorage.setItem('wms_auth_token', data.access_token);
+                localStorage.setItem('wms_user', JSON.stringify(data.user));
+
+                // Redirect to main app
+                window.location.href = '/';
+
+            } catch (error) {
+                showError(error.message);
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Se connecter';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('wms_auth_token');
+            localStorage.removeItem('wms_user');
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('loggedInUser').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showLoggedInState(user) {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('loggedInUser').style.display = 'block';
+            document.getElementById('displayUsername').textContent = user.username;
+            document.getElementById('displayRole').textContent = getRoleLabel(user.role);
+        }
+
+        function getRoleLabel(role) {
+            const labels = {
+                'admin': 'Administration',
+                'warehouse': 'Entrepôt',
+                'purchasing': 'Achats'
+            };
+            return labels[role] || role;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+    </script>
+</body>
+</html>
